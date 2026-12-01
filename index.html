@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BARÕES DA BIOQUÍMICA — Site Oficial</title>
+
+  <!-- Google Fonts: Tipografia condensada massiva ('Anton' + 'Oswald') e leitura limpa ('Inter') -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tokens de Design Dark-Editorial -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              bg: '#0B0B0B',
+              card: '#121212',
+              elevated: '#181818',
+              border: 'rgba(255, 255, 255, 0.12)',
+              muted: '#9A9A9A',
+              subtle: '#5E5E5E'
+            },
+            carmim: {
+              DEFAULT: '#E51919',
+              dark: '#B31212',
+              glow: 'rgba(229, 25, 25, 0.28)'
+            }
+          },
+          fontFamily: {
+            display: ['"Anton"', '"Oswald"', 'sans-serif'],
+            condensed: ['"Oswald"', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0B0B0B;
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Títulos vazados / contorno editorial sutil usado no vídeo */
+    .text-outline-light {
+      color: transparent;
+      -webkit-text-stroke: 1.25px rgba(255, 255, 255, 0.28);
+    }
+
+    /* Transição suave entre páginas */
+    .page-view {
+      animation: editorialReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes editorialReveal {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Drawer Lateral (Gaveta escura deslizando da esquerda) */
+    #side-drawer {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #drawer-backdrop {
+      transition: opacity 0.3s ease;
+    }
+
+    /* Estilização brutalista minimalista dos sliders de progresso e volume */
+    input[type="range"].brutal-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.15);
+      height: 3px;
+      cursor: pointer;
+    }
+
+    input[type="range"].brutal-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #E51919;
+      border: 2px solid #FFFFFF;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].brutal-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+    }
+
+    /* Animação do equalizador ativo */
+    @keyframes eqPulse {
+      0%, 100% { height: 4px; }
+      50% { height: 15px; }
+    }
+    .eq-1 { animation: eqPulse 0.7s ease-in-out infinite; }
+    .eq-2 { animation: eqPulse 0.5s ease-in-out infinite 0.15s; }
+    .eq-3 { animation: eqPulse 0.8s ease-in-out infinite 0.3s; }
+  </style>
+</head>
+
+<body class="bg-obsidian-bg text-white min-h-screen flex flex-col selection:bg-carmim selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- SITE_CONFIG — PAINEL CENTRALIZADO DE EDIÇÃO DO ADMINISTRADOR          -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * SITE_CONFIG — Configuração Oficial dos Barões da Bioquímica
+     * ---------------------------------------------------------------------
+     * Edite este objeto para substituir logotipo, fotografia coletiva, capa
+     * do álbum, arquivos de áudio (MP3/WAV/OGG), shows, integrantes e contatos.
+     * Todos os dados provisórios estão sinalizados com "[...]" para evitar
+     * nomes, músicas ou contatos fictícios não fornecidos.
+     */
+    const SITE_CONFIG = {
+      banda: {
+        nome: "BARÕES DA BIOQUÍMICA",
+        rotuloSuperiorHero: "CIÊNCIA NORDESTINA • FORRÓ PÉ-DE-SERRA",
+        // Logotipo oficial enviado pelo usuário (1000565635.jpg)
+        logoUrl: "img/logo.png",
+        logoImageUrl: "1000565635.jpg",
+        // Fotografia oficial coletiva da banda (se vazio, exibe o emblema oficial 1000565635.jpg em destaque)
+        fotoColetivaUrl: "img/grupo.png",
+        fotoColetivaLegenda: "IDENTIDADE OFICIAL — OS BARÕES DA BIOQUÍMICA",
+        // Descrição curta na Página Inicial
+        descricaoCurta:
+          "Entre o fole da sanfona e o rigor das bancadas de laboratório, os Barões da Bioquímica transformam ciclos metabólicos, enzimas, cadeias de DNA e o funcionamento do organismo humano em puro forró. Uma reação sonora bem-humorada, criativa e nordestina para fazer o corpo dançar enquanto aprende.",
+        // Textos da Página Sobre Nós (Coluna Esquerda = Manifesto / Coluna Direita = História)
+        sobreManifesto:
+          "SOMOS A REAÇÃO ENTRE O FORRÓ NORDESTINO E A BIOQUÍMICA APLICADA AO SALÃO.",
+        sobreHistoriaParagrafos: [
+          "Os Barões da Bioquímica nasceram com uma proposta singular: traduzir processos bioquímicos, rotas metabólicas e conceitos da vida celular para a linguagem vibrante do forró tradicional.",
+          "Com teclado, triângulo e muito bom humor, cada composição transforma conteúdos científicos em música acessível, criativa e envolvente, unindo cultura regional e conhecimento sem perder a autenticidade de um verdadeiro baile nordestino.",
+          "A banda do interior do Rio Grande do Norte, que no início era uma brincadeira entre amigos para memorizar melhor os assuntos de bioquímica que estávamos com dificuldades na faculdade, hoje é uma das referências no forró educacional."
+        ],
+        localidadeRodape: "PAU DOS FERROS • RN",
+        tagRodape: "FORRÓ CIENTÍFICO",
+        anoCopyright: "2026"
+      },
+
+      // Agenda de Shows (gerenciada pelo administrador)
+      shows: [
+        {
+          id: "uern-pdf-2026",
+          dia: "02",
+          mes: "DEZ",
+          ano: "2026",
+          dataCompleta: "02 de Dezembro de 2026",
+          dataIsoInicio: "20261202T200000",
+          dataIsoFim: "20261202T230000",
+          cidade: "PAU DOS FERROS, RN",
+          local: "UERN — Campus Avançado de Pau dos Ferros",
+          enderecoMapa: "UERN Campus Avançado de Pau dos Ferros, Pau dos Ferros - RN",
+          tituloEvento: "SHOW OFICIAL — BARÕES DA BIOQUÍMICA",
+          subtituloEvento: "Forró & Bioquímica ao vivo no campus",
+          horario: "[HORÁRIO A CONFIRMAR NO LOCAL]",
+          status: "CONFIRMADO",
+          destaque: true
+        }
+      ],
+
+      album: {
+        selo: "LANÇAMENTO MAIS RECENTE",
+        categoriaEncarte: "ÁLBUM OFICIAL",
+        titulo: "RETÍCULO ENDOPLASMÁTICO LISO - O FORRÓ DA SÍNTESE",
+        anoLancamento: "2026",
+        duracaoTotalEstimada: "06:44",
+        // Caminho da capa do álbum (se vazio "", exibe a arte geométrica vermelha estilo encarte)
+        capaUrl: "img/capa.png",
+        descricaoCardHome:
+          "Este álbum foi desenvolvido com o intuito de promover o conhecimento sobre o retículo endoplasmático liso (REL) de forma divertida, acessível e simplificada, utilizando a música como ferramenta de aprendizagem.",
+        descricaoCompletaEncarte:
+          "",
+        // Lista de músicas: preencha `audioUrl` com o arquivo real (ex: "audios/faixa01.mp3")
+        faixas: [
+          {
+            numero: 1,
+            titulo: "R.E.L - Estrutura em Síntese",
+            duracao: "02:22",
+            audioUrl: "music/faixa01.mp3"
+          },
+          {
+            numero: 2,
+            titulo: "R.E.L - Trabanhando pela célula",
+            duracao: "01:58",
+            audioUrl: "music/faixa02.mp3"
+          },
+          {
+            numero: 3,
+            titulo: "R.E.L - Além da Célula",
+            duracao: "02:24",
+            audioUrl: "music/faixa03.mp3"
+          }
+        ]
+      },
+
+      // Integrantes ('OS ELEMENTOS' na Página Sobre Nós)
+      integrantes: [
+        {
+          numero: "@adryhanmichel",
+          nome: "Adryhan Michell",
+          funcao: "Cantor",
+          fotoUrl: "img/a_individual.jpg",
+          bio: "Olá meu povoo, me chamo Adryhan, tenho 20 anos e sou um dos vocalistas da banda Barões da Bioquímica, além de cantar, gosto de jogar Futebol e praticar musculação, afinal, nem só de música vive um canto não é, hahaha."
+        },
+        {
+          numero: "@pjrjunior_95",
+          nome: "Patrício Júnior",
+          funcao: "Cantor e Compositor",
+          fotoUrl: "img/pjr_individual.jpg",
+          bio: "Fala galera, PJR na área, tenho 20 anos de idade, e sou responsável por criar o repertório e a parte áudiovisual dessa banda maravilhosa, além de cantor e compositor, sou atleta de corrida amador, goleiro de futsal e programador nas horas vagas. Espero que divirtam-se com nossas músicas. Que Deus te abençoe."
+        },
+        {
+          numero: "@daniel.bez.20",
+          nome: "Daniel Bezerra",
+          funcao: "Tecladista",
+          fotoUrl: "img/d_individual.jpg",
+          bio: "E aí, pessoal! Eu sou Daniel, tenho 19 anos, sou tecladista da banda Barões da Bioquímica. Quando não estou envolvido com música e os estudos, vocês provavelmente vão me encontrar treinando na academia,ou disputando algumas partidas de tênis de mesa e eFootball. Gosto de estar sempre aprendendo coisas novas e aproveitando as oportunidade para crescer, tanto pessoalmente quanto profissionalmente."
+        },
+        {
+          numero: "@paulohenriquemf_",
+          nome: "Paulo Henrique",
+          funcao: "Percussionista",
+          fotoUrl: "img/ph_individual.jpg",
+          bio: "Falaa, turma! Me chamo Paulo Henrique, tenho 21 anos de idade sou percussionista (tocador de triângulo) na banda barões da bioquímica. No meu tempo livre gosto de treinar musculação e praticar qualquer tipo de esporte."
+        }
+      ],
+
+      // Contatos e Redes Sociais Oficiais
+      contatos: {
+        whatsappExibicao: "[+55 (00) 00000-0000]",
+        whatsappUrl: "https://wa.me/5500000000000?text=Ol%C3%A1%20Bar%C3%B5es%20da%20Bioqu%C3%ADmica!",
+        instagramUsuario: "[@baroesdabioquimica]",
+        instagramUrl: "https://instagram.com/",
+        email: "[contato@baroesdabioquimica.com.br]",
+        youtubeCanal: "[Canal Oficial YouTube]",
+        youtubeUrl: "https://youtube.com/",
+        spotifyPerfil: "[Perfil Oficial Streaming]",
+        spotifyUrl: "https://open.spotify.com/"
+      }
+    };
+  </script>
+
+  <!-- Elemento HTML5 <audio> real + seletor de arquivo local para testes -->
+  <audio id="audio-engine" preload="metadata"></audio>
+  <input type="file" id="local-audio-picker" accept="audio/*" class="hidden" />
+
+  <!-- ===================================================================== -->
+  <!-- DRAWER LATERAL DE NAVEGAÇÃO (ESTILO EDITORIAL DO VÍDEO DE REFERÊNCIA) -->
+  <!-- ===================================================================== -->
+  <div
+    id="drawer-backdrop"
+    onclick="closeDrawer()"
+    class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden opacity-0"
+    aria-hidden="true"
+  ></div>
+
+  <aside
+    id="side-drawer"
+    aria-label="Menu de navegação lateral"
+    class="fixed top-0 left-0 bottom-0 z-50 w-[85vw] max-w-[360px] bg-[#0E0E0E] border-r border-white/15 -translate-x-full flex flex-col justify-between p-6 sm:p-8"
+  >
+    <!-- Topo do Drawer: Logotipo + Botão Fechar Circular -->
+    <div>
+      <div class="flex items-center justify-between pb-8 border-b border-white/10">
+        <button
+          type="button"
+          onclick="navigateTo('home'); closeDrawer();"
+          class="flex items-center gap-3 text-left group cursor-pointer"
+        >
+          <div id="drawer-logo-slot" class="w-12 h-9 rounded-md overflow-hidden border border-white/15 bg-black flex items-center justify-center shrink-0">
+            <img
+              src="1000565635.jpg"
+              alt="Logotipo Os Barões da Bioquímica"
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'"
+            />
+          </div>
+          <div class="leading-none">
+            <span class="block font-display text-lg tracking-wide text-white uppercase">BARÕES</span>
+            <span class="block font-condensed text-[11px] tracking-[0.22em] text-carmim uppercase">DA BIOQUÍMICA</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onclick="closeDrawer()"
+          aria-label="Fechar menu"
+          class="w-10 h-10 rounded-full border border-white/20 hover:border-carmim hover:bg-carmim text-white flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Links Numerados do Menu -->
+      <div class="pt-10">
+        <span class="block font-condensed text-[11px] font-semibold tracking-[0.25em] text-carmim uppercase mb-6">
+          NAVEGAR PELO SITE
+        </span>
+
+        <nav class="divide-y divide-white/10 border-y border-white/10">
+          <button
+            type="button"
+            data-drawer-nav="home"
+            onclick="navigateTo('home'); closeDrawer();"
+            class="drawer-link w-full py-4 flex items-baseline gap-4 text-left group cursor-pointer transition-colors"
+          >
+            <span class="font-condensed text-xs font-bold text-carmim tracking-widest">01</span>
+            <span class="font-display text-3xl tracking-wide uppercase group-hover:text-carmim transition-colors">
+              INÍCIO
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-drawer-nav="album"
+            onclick="navigateTo('album'); closeDrawer();"
+            class="drawer-link w-full py-4 flex items-baseline gap-4 text-left group cursor-pointer transition-colors"
+          >
+            <span class="font-condensed text-xs font-bold text-carmim tracking-widest">02</span>
+            <span class="font-display text-3xl tracking-wide uppercase group-hover:text-carmim transition-colors">
+              ÁLBUM
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-drawer-nav="shows"
+            onclick="navigateTo('shows'); closeDrawer();"
+            class="drawer-link w-full py-4 flex items-baseline gap-4 text-left group cursor-pointer transition-colors"
+          >
+            <span class="font-condensed text-xs font-bold text-carmim tracking-widest">03</span>
+            <span class="font-display text-3xl tracking-wide uppercase group-hover:text-carmim transition-colors">
+              SHOWS
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-drawer-nav="about"
+            onclick="navigateTo('about'); closeDrawer();"
+            class="drawer-link w-full py-4 flex items-baseline gap-4 text-left group cursor-pointer transition-colors"
+          >
+            <span class="font-condensed text-xs font-bold text-carmim tracking-widest">04</span>
+            <span class="font-display text-3xl tracking-wide uppercase group-hover:text-carmim transition-colors">
+              SOBRE NÓS
+            </span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Rodapé do Drawer -->
+    <div class="pt-6 border-t border-white/10 flex items-center justify-between text-[11px] font-condensed tracking-[0.2em] text-obsidian-muted uppercase">
+      <span id="drawer-footer-left">PAU DOS FERROS • RN</span>
+      <span id="drawer-footer-right">FORRÓ CIENTÍFICO</span>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- A. CABEÇALHO SUPERIOR MINIMALISTA                                     -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-obsidian-bg/90 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+      <!-- Esquerda: Botão Hambúrguer Minimalista + Logotipo Oficial -->
+      <div class="flex items-center gap-3.5 sm:gap-4">
+        <button
+          type="button"
+          onclick="openDrawer()"
+          aria-label="Abrir menu de navegação"
+          class="w-10 h-10 rounded-full border border-white/15 hover:border-carmim bg-obsidian-card flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h12M4 17h16" />
+          </svg>
+        </button>
+
+        <!-- Logotipo Oficial dos Barões da Bioquímica -->
+        <button
+          type="button"
+          onclick="navigateTo('home')"
+          class="flex items-center gap-3 text-left group cursor-pointer focus:outline-none"
+          aria-label="Ir para a página inicial"
+        >
+          <div id="header-logo-slot" class="w-14 h-9 sm:w-16 sm:h-10 rounded-md overflow-hidden border border-white/20 group-hover:border-carmim bg-[#121212] flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-105 shadow-md">
+            <img
+              src="1000565635.jpg"
+              alt="Logotipo Oficial Os Barões da Bioquímica"
+              class="w-full h-full object-cover object-center"
+              onerror="this.parentElement.innerHTML='<svg class=\'w-5 h-5 text-carmim\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\'><polygon points=\'12 2 21 7 21 17 12 22 3 17 3 7 12 2\' /><circle cx=\'12\' cy=\'12\' r=\'2.8\' /></svg>'"
+            />
+          </div>
+          <div class="leading-none">
+            <span class="block font-display text-lg sm:text-xl tracking-wide text-white uppercase group-hover:text-carmim transition-colors">
+              BARÕES DA BIOQUÍMICA
+            </span>
+            <span class="hidden sm:block font-condensed text-[10px] tracking-[0.26em] text-carmim uppercase mt-0.5">
+              FORRÓ MOLECULAR // CIÊNCIA NO SALÃO
+            </span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Direita: Links Rápidos Visíveis em Desktop/Tablet (Início, Álbum, Shows, Sobre Nós) -->
+      <nav aria-label="Atalhos de navegação" class="hidden md:flex items-center gap-5 lg:gap-6">
+        <button
+          type="button"
+          data-top-nav="home"
+          onclick="navigateTo('home')"
+          class="top-nav-btn font-condensed text-xs font-semibold tracking-[0.22em] uppercase transition-colors cursor-pointer py-1"
+        >
+          01. INÍCIO
+        </button>
+        <button
+          type="button"
+          data-top-nav="album"
+          onclick="navigateTo('album')"
+          class="top-nav-btn font-condensed text-xs font-semibold tracking-[0.22em] uppercase transition-colors cursor-pointer py-1"
+        >
+          02. ÁLBUM
+        </button>
+        <button
+          type="button"
+          data-top-nav="shows"
+          onclick="navigateTo('shows')"
+          class="top-nav-btn font-condensed text-xs font-semibold tracking-[0.22em] uppercase transition-colors cursor-pointer py-1"
+        >
+          03. SHOWS
+        </button>
+        <button
+          type="button"
+          data-top-nav="about"
+          onclick="navigateTo('about')"
+          class="top-nav-btn font-condensed text-xs font-semibold tracking-[0.22em] uppercase transition-colors cursor-pointer py-1"
+        >
+          04. SOBRE NÓS
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTEÚDO PRINCIPAL (AS 4 PÁGINAS DO PROJETO)                          -->
+  <!-- ===================================================================== -->
+  <main class="flex-grow">
+
+    <!-- =================================================================== -->
+    <!-- PÁGINA 1 — INÍCIO                                                   -->
+    <!-- =================================================================== -->
+    <section id="page-home" class="page-view">
+
+      <!-- B. HERO SECTION: Rótulo Carmim + Título Gigante + Emblema / Fotografia em Destaque -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-12 sm:pb-16">
+        <!-- Rótulo Superior Vermelho -->
+        <p id="hero-kicker" class="font-condensed text-xs sm:text-sm font-semibold tracking-[0.24em] text-carmim uppercase mb-3">
+          CIÊNCIA NORDESTINA • FORRÓ PÉ-DE-SERRA
+        </p>
+
+        <!-- Título Gigante em Caixa Alta (Estilo Editorial do Vídeo) -->
+        <h1 class="font-display text-5xl sm:text-7xl lg:text-[6.2rem] uppercase leading-[0.94] tracking-tight mb-8">
+          <span class="block text-white">BARÕES DA</span>
+          <span class="block text-outline-light">BIOQUÍMICA</span>
+        </h1>
+
+        <!-- Fotografia / Arte Oficial da Banda com Moldura Arredondada -->
+        <div class="relative rounded-2xl overflow-hidden border border-white/15 bg-obsidian-card shadow-2xl">
+          <div id="hero-band-photo-container" class="relative w-full aspect-[16/9] lg:aspect-[21/9] bg-[#14110E] overflow-hidden flex items-center justify-center">
+            <img
+              src="img/grupo.png"
+              alt="Emblema Oficial Os Barões da Bioquímica"
+              class="w-full h-full object-cover object-center"
+              onerror="this.style.display='none'"
+            />
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/25"></div>
+          </div>
+
+          <!-- Barra inferior sobreposta na foto com o nome em destaque -->
+          <div class="bg-gradient-to-t from-black via-black/95 to-black/80 px-5 py-5 sm:px-8 sm:py-6 border-t border-white/10 flex items-center justify-between gap-4">
+            <div>
+              <span id="hero-photo-placeholder-text" class="block font-condensed text-[11px] tracking-[0.24em] text-carmim uppercase">
+                IDENTIDADE OFICIAL — OS BARÕES DA BIOQUÍMICA
+              </span>
+              <p class="font-display text-2xl sm:text-3xl tracking-wide text-white uppercase mt-0.5">
+                BARÕES DA BIOQUÍMICA
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="navigateTo('about')"
+              aria-label="Conhecer o álbum da banda"
+              class="w-11 h-11 rounded-full bg-carmim hover:bg-carmim-dark text-white flex items-center justify-center shrink-0 transition-transform hover:scale-105 cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- C. DESCRIÇÃO DA BANDA (Curta, criativa, bem-humorada, com marca d'água química C₆H₁₂O₆) -->
+      <div class="relative border-y border-white/10 bg-obsidian-card/60 overflow-hidden">
+        <!-- Fórmula química discreta em marca d'água no fundo -->
+        <span
+          aria-hidden="true"
+          class="pointer-events-none select-none absolute right-4 sm:right-12 top-1/2 -translate-y-1/2 font-display text-6xl sm:text-8xl lg:text-9xl text-white/[0.035] tracking-wider"
+        >
+          C₆H₁₂O₆
+        </span>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative z-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-4">
+              <span class="block font-condensed text-xs font-semibold tracking-[0.24em] text-carmim uppercase mb-2">
+                A REAÇÃO SONORA
+              </span>
+              <h2 class="font-display text-3xl sm:text-4xl uppercase leading-none text-white">
+                FORRÓ QUE CATALISA O SALÃO.
+              </h2>
+            </div>
+            <div class="lg:col-span-8">
+              <p id="home-band-description" class="text-obsidian-muted text-base sm:text-lg leading-relaxed">
+                <!-- Preenchido via SITE_CONFIG -->
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D. DESTAQUE DO ÁLBUM (Card Único Totalmente Clicável -> Página 2) -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        <div class="mb-8">
+          <span class="block font-condensed text-xs font-semibold tracking-[0.24em] text-carmim uppercase mb-2">
+            EXPLORE A EXPERIÊNCIA
+          </span>
+          <h2 class="font-display text-4xl sm:text-6xl uppercase leading-[0.95] text-white">
+            ENTRE NESSA <span class="text-carmim">REAÇÃO.</span>
+          </h2>
+        </div>
+
+        <!-- Cartão Único Interativo e Clicável -->
+        <article
+          role="button"
+          tabindex="0"
+          onclick="navigateTo('album')"
+          onkeydown="if(event.key==='Enter' || event.key===' ') { event.preventDefault(); navigateTo('album'); }"
+          aria-label="Acessar página oficial do álbum mais recente"
+          class="group relative bg-obsidian-card border border-white/15 hover:border-carmim rounded-2xl p-6 sm:p-10 transition-all duration-300 cursor-pointer hover:bg-[#161616]"
+        >
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <!-- Capa do Álbum (Estilo Minimalista Vermelho Carmim com Geometria Molecular) -->
+            <div class="md:col-span-5 lg:col-span-4">
+              <div id="home-album-cover-slot" class="relative aspect-square w-full max-w-[280px] mx-auto md:max-w-none bg-carmim overflow-hidden border border-white/15 group-hover:scale-[1.02] transition-transform duration-300">
+                <div class="w-full h-full p-5 flex flex-col justify-between relative">
+                  <!-- Linhas diagonais e anel central inspirados na capa do vídeo -->
+                  <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 240 240" fill="none">
+                    <line x1="0" y1="240" x2="240" y2="0" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+                    <circle cx="120" cy="120" r="52" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" />
+                    <polygon points="120,76 158,98 158,142 120,164 82,142 82,98" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+                    <circle cx="164" cy="166" r="2.5" fill="#FFFFFF" />
+                  </svg>
+
+                  <div class="relative z-10 flex justify-between items-center font-condensed text-[10px] tracking-[0.2em] text-white/85 uppercase">
+                    <span>BARÕES DA BIOQUÍMICA</span>
+                    <span>BB — 001</span>
+                  </div>
+
+                  <div class="relative z-10 my-auto text-center">
+                    <span class="font-display text-2xl sm:text-3xl tracking-wider text-white uppercase leading-none block">
+                      FORRÓ<br />MOLECULAR
+                    </span>
+                    <span class="block font-condensed text-[10px] tracking-[0.18em] text-white/80 uppercase mt-2">
+                      [CAPA DO ÁLBUM — PLACEHOLDER]
+                    </span>
+                  </div>
+
+                  <div class="relative z-10 flex justify-between items-center">
+                    <span class="font-condensed text-[10px] tracking-[0.2em] text-white/85 uppercase">
+                      DISCO OFICIAL
+                    </span>
+                    <span class="w-7 h-7 rounded-full bg-white text-carmim flex items-center justify-center">
+                      <svg class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Informações do Lançamento Mais Recente -->
+            <div class="md:col-span-7 lg:col-span-8 flex flex-col justify-between space-y-5">
+              <div>
+                <div class="flex items-center justify-between gap-4 mb-3">
+                  <span class="font-condensed text-xs font-bold tracking-[0.24em] text-carmim uppercase">
+                    01 &bull; LANÇAMENTO MAIS RECENTE
+                  </span>
+                  <span class="text-white/60 group-hover:text-carmim group-hover:translate-x-1 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                  </span>
+                </div>
+
+                <h3 id="home-album-title" class="font-display text-3xl sm:text-5xl text-white uppercase tracking-tight group-hover:text-carmim transition-colors">
+                  [NOME DO ÁLBUM — PLACEHOLDER]
+                </h3>
+
+                <p id="home-album-desc" class="text-obsidian-muted text-sm sm:text-base leading-relaxed mt-3 max-w-2xl">
+                  <!-- Preenchido via SITE_CONFIG -->
+                </p>
+              </div>
+
+              <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+                <span id="home-album-meta" class="font-condensed text-xs tracking-[0.2em] text-obsidian-muted uppercase">
+                  5 FAIXAS &bull; ENCARTE E PLAYER OFICIAL
+                </span>
+
+                <span class="inline-flex items-center gap-3 px-5 py-3 bg-carmim group-hover:bg-carmim-dark text-white font-condensed text-xs font-bold tracking-[0.22em] uppercase transition-colors">
+                  <span>OUVIR ÁLBUM COMPLETO</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Banner Rápido de Destaque para o Próximo Show (02 de Dezembro — UERN Pau dos Ferros) -->
+        <div
+          role="button"
+          tabindex="0"
+          onclick="navigateTo('shows')"
+          onkeydown="if(event.key==='Enter' || event.key===' ') { event.preventDefault(); navigateTo('shows'); }"
+          aria-label="Ver detalhes do próximo show na UERN de Pau dos Ferros"
+          class="mt-6 group bg-obsidian-card border border-white/15 hover:border-carmim rounded-2xl p-6 sm:p-8 transition-all duration-300 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+        >
+          <div class="flex items-start sm:items-center gap-5">
+            <div class="bg-carmim text-white px-4 py-3 text-center shrink-0 min-w-[74px]">
+              <span class="block font-display text-3xl leading-none">02</span>
+              <span class="block font-condensed text-xs font-bold tracking-[0.22em] uppercase mt-1">DEZ</span>
+            </div>
+            <div>
+              <span class="block font-condensed text-[11px] font-bold tracking-[0.24em] text-carmim uppercase mb-1">
+                02 &bull; PRÓXIMA APRESENTAÇÃO AO VIVO
+              </span>
+              <h3 class="font-display text-2xl sm:text-3xl text-white uppercase tracking-tight group-hover:text-carmim transition-colors">
+                UERN — PAU DOS FERROS (RN)
+              </h3>
+              <p class="text-obsidian-muted text-xs sm:text-sm mt-1">
+                02 de Dezembro de 2026 &bull; Campus Avançado de Pau dos Ferros
+              </p>
+            </div>
+          </div>
+
+          <span class="self-start sm:self-center inline-flex items-center gap-2.5 px-4 py-2.5 border border-white/15 group-hover:border-carmim group-hover:bg-carmim text-white font-condensed text-xs font-semibold tracking-[0.2em] uppercase transition-colors shrink-0">
+            <span>VER AGENDA DE SHOWS</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PÁGINA 2 — ÁLBUM MUSICAL (ENCARTE & REPRODUTOR HTML5 FUNCIONAL)      -->
+    <!-- =================================================================== -->
+    <section id="page-album" class="page-view hidden">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20 sm:pt-12 sm:pb-24">
+
+        <!-- Cabeçalho Editorial da Página do Álbum + Botão Voltar -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="block font-condensed text-xs font-semibold tracking-[0.24em] text-carmim uppercase mb-1">
+              DISCOGRAFIA
+            </span>
+            <h1 class="font-display text-5xl sm:text-7xl uppercase leading-none text-white">
+              LANÇAMENTOS
+            </h1>
+          </div>
+
+          <button
+            type="button"
+            onclick="navigateTo('home')"
+            class="inline-flex items-center gap-2.5 px-4 py-2.5 border border-white/15 hover:border-carmim bg-obsidian-card text-white font-condensed text-xs font-semibold tracking-[0.2em] uppercase transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-carmim" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            <span>VOLTAR AO INÍCIO</span>
+          </button>
+        </div>
+
+        <!-- A. Apresentação do Álbum (Estilo Encarte / Disco Aberto) -->
+        <div class="bg-obsidian-card border border-white/15 overflow-hidden">
+          <!-- Capa do Álbum em Tamanho Destacado -->
+          <div id="album-encarte-cover" class="w-full aspect-square sm:aspect-[16/10] max-h-[440px] bg-carmim relative overflow-hidden border-b border-white/15">
+            <div class="w-full h-full p-6 sm:p-10 flex flex-col justify-between relative">
+              <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 600 360" fill="none">
+                <line x1="0" y1="360" x2="600" y2="0" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" />
+                <circle cx="300" cy="180" r="88" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" />
+                <polygon points="300,104 366,142 366,218 300,256 234,218 234,142" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+                <circle cx="430" cy="240" r="4" fill="#FFFFFF" />
+                <circle cx="165" cy="110" r="3.5" fill="#FFFFFF" />
+              </svg>
+
+              <div class="relative z-10 flex justify-between items-center font-condensed text-xs tracking-[0.24em] text-white/90 uppercase">
+                <span>BARÕES DA BIOQUÍMICA</span>
+                <span>BB — 001</span>
+              </div>
+
+              <div class="relative z-10 my-auto text-center">
+                <span class="font-display text-4xl sm:text-6xl tracking-wider text-white uppercase leading-none block">
+                  FORRÓ<br />MOLECULAR
+                </span>
+                <span class="block font-condensed text-xs tracking-[0.22em] text-white/80 uppercase mt-3">
+                  [CAPA DO ÁLBUM — SUBSTITUIR VIA SITE_CONFIG]
+                </span>
+              </div>
+
+              <div class="relative z-10 flex justify-between items-center">
+                <span class="font-condensed text-xs tracking-[0.22em] text-white/90 uppercase">
+                  ENCARTE DIGITAL OFICIAL
+                </span>
+                <button
+                  type="button"
+                  onclick="toggleMainPlayPause()"
+                  aria-label="Reproduzir primeira faixa do álbum"
+                  class="w-11 h-11 rounded-full bg-white text-carmim hover:scale-105 transition-transform flex items-center justify-center shadow-lg cursor-pointer"
+                >
+                  <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metadados do Álbum -->
+          <div class="p-6 sm:p-10 space-y-4 border-b border-white/10">
+            <span class="block font-condensed text-xs font-bold tracking-[0.24em] text-carmim uppercase">
+              ÁLBUM DE ESTREIA / LANÇAMENTO RECENTE
+            </span>
+
+            <h2 id="album-encarte-title" class="font-display text-4xl sm:text-6xl text-white uppercase leading-[0.96]">
+              [NOME DO ÁLBUM — PLACEHOLDER]
+            </h2>
+
+            <p class="font-condensed text-sm tracking-[0.2em] text-white/80 uppercase">
+              BARÕES DA BIOQUÍMICA
+            </p>
+
+            <p id="album-encarte-description" class="text-obsidian-muted text-sm sm:text-base leading-relaxed max-w-3xl">
+              <!-- Preenchido via SITE_CONFIG -->
+            </p>
+
+            <div class="pt-2 flex flex-wrap items-center gap-4 font-condensed text-xs tracking-[0.2em] text-obsidian-muted uppercase">
+              <span id="album-encarte-tracks-count">5 FAIXAS</span>
+              <span>&bull;</span>
+              <span id="album-encarte-duration">[DURAÇÃO TOTAL]</span>
+              <span>&bull;</span>
+              <span id="album-encarte-year">[ANO]</span>
+            </div>
+          </div>
+
+          <!-- C. Reprodutor Musical Funcional (HTML5 Audio) -->
+          <div class="bg-[#0F0F0F] p-5 sm:p-8 border-b border-white/10">
+            <div class="flex flex-col gap-5">
+              <!-- Cabeçalho do Player -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <span class="block font-condensed text-[11px] font-bold tracking-[0.24em] text-carmim uppercase">
+                    REPRODUTOR DE ÁUDIO OFICIAL
+                  </span>
+                  <p id="player-now-playing" class="font-display text-xl sm:text-2xl text-white uppercase tracking-wide truncate mt-0.5">
+                    SELECIONE UMA FAIXA ABAIXO
+                  </p>
+                </div>
+
+                <!-- Botão para testar o player real carregando um arquivo MP3/WAV do dispositivo -->
+                
+              </div>
+
+              <!-- Aviso claro e honesto caso a faixa ainda não tenha arquivo de áudio vinculado -->
+              <div id="player-notice-box" class="hidden border border-carmim/50 bg-carmim/10 p-4 text-xs sm:text-sm text-white/90 leading-relaxed">
+                <span id="player-notice-text"></span>
+              </div>
+
+              <!-- Barra de Progresso e Tempo -->
+              <div class="space-y-2">
+                <input
+                  id="player-seek-bar"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="0"
+                  step="0.1"
+                  aria-label="Barra de progresso da música"
+                  class="brutal-slider w-full"
+                />
+                <div class="flex justify-between font-condensed text-xs tracking-widest text-obsidian-muted tabular-nums">
+                  <span id="player-time-elapsed">00:00</span>
+                  <span id="player-time-duration">00:00</span>
+                </div>
+              </div>
+
+              <!-- Controles de Transporte & Volume -->
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onclick="playPreviousTrack()"
+                    aria-label="Faixa anterior"
+                    class="w-11 h-11 border border-white/15 hover:border-carmim bg-obsidian-card text-white flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="toggleMainPlayPause()"
+                    aria-label="Reproduzir ou pausar"
+                    class="px-6 h-11 bg-carmim hover:bg-carmim-dark text-white font-condensed text-xs font-bold tracking-[0.22em] uppercase flex items-center gap-2.5 transition-colors cursor-pointer"
+                  >
+                    <svg id="icon-main-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                    <svg id="icon-main-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                    </svg>
+                    <span id="label-main-play">REPRODUZIR</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="playNextTrack()"
+                    aria-label="Próxima faixa"
+                    class="w-11 h-11 border border-white/15 hover:border-carmim bg-obsidian-card text-white flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Controle de Volume -->
+                <div class="flex items-center gap-3 border border-white/15 bg-obsidian-card px-3.5 h-11">
+                  <button
+                    type="button"
+                    onclick="toggleAudioMute()"
+                    aria-label="Silenciar ou ativar áudio"
+                    class="text-white hover:text-carmim transition-colors cursor-pointer"
+                  >
+                    <svg id="icon-vol-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+                    </svg>
+                    <svg id="icon-vol-off" class="w-4 h-4 hidden text-carmim" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+                    </svg>
+                  </button>
+                  <input
+                    id="player-volume-bar"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.02"
+                    value="0.85"
+                    aria-label="Volume"
+                    class="brutal-slider w-24 sm:w-28"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. Lista Numerada de Músicas (Tracklist) -->
+          <div class="p-6 sm:p-10">
+            <div class="flex items-center justify-between mb-5">
+              <span class="font-condensed text-xs font-bold tracking-[0.24em] text-carmim uppercase">
+                LISTA DE FAIXAS
+              </span>
+              <span class="font-condensed text-xs tracking-[0.18em] text-obsidian-muted uppercase">
+                CLIQUE PARA TOCAR
+              </span>
+            </div>
+
+            <div id="album-tracks-container" class="divide-y divide-white/10 border-y border-white/10">
+              <!-- Faixas renderizadas dinamicamente via SITE_CONFIG -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PÁGINA 3 — SHOWS / AGENDA OFICIAL                                   -->
+    <!-- =================================================================== -->
+    <section id="page-shows" class="page-view hidden">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20 sm:pt-12 sm:pb-24 space-y-14">
+
+        <!-- Cabeçalho Editorial da Página de Shows + Botão Voltar -->
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-8">
+          <div>
+            <span class="block font-condensed text-xs font-semibold tracking-[0.24em] text-carmim uppercase mb-2">
+              AGENDA AO VIVO
+            </span>
+            <h1 class="font-display text-5xl sm:text-7xl uppercase leading-[0.94] text-white">
+              PRÓXIMOS <span class="text-outline-light">SHOWS</span>
+            </h1>
+            <p class="text-obsidian-muted text-sm sm:text-base mt-3 max-w-xl">
+              Vista sua jaleco de festa: a reação química do forró funciona ainda melhor ao vivo.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="navigateTo('home')"
+            class="inline-flex items-center gap-2.5 px-4 py-2.5 border border-white/15 hover:border-carmim bg-obsidian-card text-white font-condensed text-xs font-semibold tracking-[0.2em] uppercase transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-carmim" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            <span>VOLTAR AO INÍCIO</span>
+          </button>
+        </div>
+
+        <!-- Lista Cronológica de Shows (Renderizada via SITE_CONFIG.shows) -->
+        <div id="shows-list-container" class="divide-y divide-white/10 border-y border-white/10">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Cartão de Destaque Principal do Show Confirmado (Estilo Bilheteria Carmim do Vídeo) -->
+        <div id="featured-show-card" class="bg-carmim text-white p-6 sm:p-10 relative overflow-hidden">
+          <!-- Detalhe geométrico sutil de molécula no canto -->
+          <svg aria-hidden="true" class="pointer-events-none absolute -right-10 -bottom-10 w-64 h-64 text-black/15" viewBox="0 0 200 200" fill="none">
+            <polygon points="100,20 170,60 170,140 100,180 30,140 30,60" stroke="currentColor" stroke-width="4" />
+            <circle cx="100" cy="100" r="24" stroke="currentColor" stroke-width="4" />
+          </svg>
+
+          <div class="relative z-10 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span class="inline-block px-3 py-1 bg-black/25 font-condensed text-xs font-bold tracking-[0.24em] uppercase">
+                SHOW CONFIRMADO &bull; AGENDA 2026
+              </span>
+              <span class="font-condensed text-xs tracking-[0.22em] text-white/90 uppercase">
+                PAU DOS FERROS — RN
+              </span>
+            </div>
+
+            <div>
+              <h2 class="font-display text-4xl sm:text-6xl uppercase leading-[0.95] tracking-tight">
+                UERN — PAU DOS FERROS
+              </h2>
+              <p class="font-condensed text-base sm:text-lg tracking-[0.14em] text-white/90 uppercase mt-2">
+                APRESENTAÇÃO OFICIAL &bull; OS BARÕES DA BIOQUÍMICA
+              </p>
+            </div>
+
+            <!-- Metadados do Evento -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-white/25">
+              <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <div>
+                  <span class="block font-condensed text-[11px] tracking-[0.2em] text-white/75 uppercase">DATA</span>
+                  <span class="font-semibold text-sm sm:text-base">02 de Dezembro de 2026</span>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <div>
+                  <span class="block font-condensed text-[11px] tracking-[0.2em] text-white/75 uppercase">LOCAL</span>
+                  <span class="font-semibold text-sm sm:text-base">UERN — Campus Avançado de Pau dos Ferros</span>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <div>
+                  <span class="block font-condensed text-[11px] tracking-[0.2em] text-white/75 uppercase">INFORMAÇÕES</span>
+                  <span class="font-semibold text-sm sm:text-base">Forró &amp; Bioquímica ao Vivo</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ações Interativas do Show -->
+            <div class="pt-4 border-t border-white/25 flex flex-wrap items-center gap-3">
+              <button
+                id="btn-confirm-presence"
+                type="button"
+                onclick="toggleShowPresence('uern-pdf-2026')"
+                class="px-5 py-3 bg-white text-carmim hover:bg-neutral-100 font-condensed text-xs font-bold tracking-[0.22em] uppercase transition-colors cursor-pointer inline-flex items-center gap-2"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span id="label-confirm-presence">CONFIRMAR PRESENÇA</span>
+              </button>
+
+              <a
+                href="https://maps.app.goo.gl/WM3M1KU6nFihDNQ7A?g_st=ac"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-5 py-3 bg-black/30 hover:bg-black/45 border border-white/30 text-white font-condensed text-xs font-bold tracking-[0.22em] uppercase transition-colors inline-flex items-center gap-2"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                </svg>
+                <span>COMO CHEGAR (MAPS)</span>
+              </a>
+
+              <button
+                type="button"
+                onclick="downloadShowCalendarIcs()"
+                class="px-5 py-3 bg-black/30 hover:bg-black/45 border border-white/30 text-white font-condensed text-xs font-bold tracking-[0.22em] uppercase transition-colors cursor-pointer inline-flex items-center gap-2"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>SALVAR NA AGENDA (.ICS)</span>
+              </button>
+            </div>
+
+            <!-- Feedback visual interativo ao confirmar presença -->
+            <div id="presence-feedback-banner" class="hidden bg-black/35 border border-white/25 px-4 py-3 text-xs sm:text-sm text-white">
+              Presença marcada para o show do dia <strong>02 de Dezembro de 2026</strong> na <strong>UERN — Pau dos Ferros (RN)</strong>!
+            </div>
+          </div>
+        </div>
+
+        <!-- Seção Agenda Aberta / Contratações -->
+        <div class="bg-obsidian-card border border-white/12 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div>
+            <span class="block font-condensed text-xs font-bold tracking-[0.24em] text-carmim uppercase mb-1">
+              AGENDA ABERTA &bull; CONTRATAÇÕES
+            </span>
+            <h3 class="font-display text-2xl sm:text-3xl text-white uppercase">
+              LEVE OS BARÕES DA BIOQUÍMICA PARA O SEU EVENTO
+            </h3>
+            <p class="text-obsidian-muted text-sm mt-1 max-w-xl">
+              Festivais universitários, semanas acadêmicas, eventos culturais e festas juninas. Entre em contato com a produção da banda.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="navigateTo('about')"
+            class="self-start sm:self-center px-5 py-3 bg-carmim hover:bg-carmim-dark text-white font-condensed text-xs font-bold tracking-[0.22em] uppercase transition-colors cursor-pointer shrink-0"
+          >
+            FALAR COM A PRODUÇÃO
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PÁGINA 4 — SOBRE NÓS (ESTILO EDITORIAL DO VÍDEO)                    -->
+    <!-- =================================================================== -->
+    <section id="page-about" class="page-view hidden">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20 sm:pt-12 sm:pb-24 space-y-16">
+
+        <!-- A. Apresentação da Banda (Título + Manifesto & História em Duas Colunas) -->
+        <div class="border-b border-white/10 pb-12">
+          <span class="block font-condensed text-xs font-semibold tracking-[0.24em] text-carmim uppercase mb-3">
+            A FÓRMULA POR TRÁS DO SOM
+          </span>
+          <h1 class="font-display text-5xl sm:text-7xl uppercase leading-[0.94] text-white mb-10">
+            CONHEÇA OS <span class="text-carmim">BARÕES DA BIOQUÍMICA.</span>
+          </h1>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-5">
+              <p id="about-manifesto-text" class="font-display text-2xl sm:text-3xl uppercase leading-tight text-white">
+                <!-- Preenchido via SITE_CONFIG -->
+              </p>
+            </div>
+            <div id="about-history-text" class="lg:col-span-7 space-y-4 text-obsidian-muted text-sm sm:text-base leading-relaxed">
+              <!-- Parágrafos preenchidos via SITE_CONFIG -->
+            </div>
+          </div>
+        </div>
+
+        <!-- B. Apresentação dos Integrantes ('OS ELEMENTOS' — Lista Vertical de Cards Horizontais) -->
+        <div>
+          <div class="flex items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="block font-condensed text-xs font-semibold tracking-[0.24em] text-carmim uppercase mb-1.5">
+                FORMAÇÃO DA BANDA
+              </span>
+              <h2 class="font-display text-4xl sm:text-5xl uppercase leading-none text-white">
+                OS ELEMENTOS
+              </h2>
+            </div>
+            <span id="about-members-count" class="font-condensed text-xs tracking-[0.2em] text-obsidian-muted uppercase">
+              04 INTEGRANTES
+            </span>
+          </div>
+
+          <div id="about-members-list" class="space-y-6">
+            <!-- Cartões horizontais padronizados renderizados via SITE_CONFIG -->
+          </div>
+        </div>
+
+        <!-- C. Contatos Interativos -->
+        <div class="border-t border-white/10 pt-12">
+          <div class="mb-8">
+            <span class="block font-condensed text-xs font-semibold tracking-[0.24em] text-carmim uppercase mb-1.5">
+              SHOWS, PARCERIAS &amp; IMPRENSA
+            </span>
+            <h2 class="font-display text-4xl sm:text-5xl uppercase leading-none text-white">
+              CANAIS DE CONTATO
+            </h2>
+          </div>
+
+          <div id="about-contacts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Cards interativos (WhatsApp, Instagram, E-mail, YouTube) -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- RODAPÉ OFICIAL (CONSISTENTE EM TODAS AS PÁGINAS)                      -->
+  <!-- ===================================================================== -->
+  <footer class="bg-[#080808] border-t border-white/10 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
+
+        <!-- Coluna 1: Identidade + Botão Sobre Nós -->
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div id="footer-logo-slot" class="w-12 h-8 rounded overflow-hidden border border-white/15 bg-black flex items-center justify-center shrink-0">
+              <img
+                src="1000565635.jpg"
+                alt="Logotipo Os Barões da Bioquímica"
+                class="w-full h-full object-cover"
+                onerror="this.style.display='none'"
+              />
+            </div>
+            <div class="leading-none">
+              <span class="block font-display text-lg tracking-wide text-white uppercase">BARÕES</span>
+              <span class="block font-condensed text-[10px] tracking-[0.22em] text-carmim uppercase">DA BIOQUÍMICA</span>
+            </div>
+          </div>
+
+          <p class="text-obsidian-muted text-sm leading-relaxed max-w-sm">
+            Ciência no compasso, moléculas no salão. Forró autoral para fazer a mente e o corpo dançarem.
+          </p>
+
+          <div class="pt-1 flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onclick="navigateTo('shows')"
+              class="inline-flex items-center gap-2 px-4 py-2.5 bg-carmim hover:bg-carmim-dark text-white font-condensed text-xs font-semibold tracking-[0.2em] uppercase transition-colors cursor-pointer"
+            >
+              <span>SHOW 02 DEZ • UERN</span>
+            </button>
+            <button
+              type="button"
+              onclick="navigateTo('about')"
+              class="inline-flex items-center gap-2 px-4 py-2.5 border border-white/15 hover:border-carmim bg-obsidian-card text-white font-condensed text-xs font-semibold tracking-[0.2em] uppercase transition-colors cursor-pointer"
+            >
+              <span>SOBRE NÓS</span>
+              <svg class="w-3.5 h-3.5 text-carmim" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Coluna 2: Contato & Ícones de Redes Sociais -->
+        <div class="md:col-span-4 space-y-3">
+          <span class="block font-condensed text-xs font-bold tracking-[0.24em] text-carmim uppercase">
+            CONTATO &amp; REDES
+          </span>
+          <p id="footer-email" class="text-sm text-white/90 break-all">
+            [contato@baroesdabioquimica.com.br]
+          </p>
+          <p id="footer-whatsapp" class="text-sm text-obsidian-muted">
+            [+55 (00) 00000-0000]
+          </p>
+          <div id="footer-socials" class="flex items-center gap-2.5 pt-2">
+            <!-- Ícones sociais renderizados via JS -->
+          </div>
+        </div>
+
+        <!-- Coluna 3: Navegação -->
+        <div class="md:col-span-3 space-y-3">
+          <span class="block font-condensed text-xs font-bold tracking-[0.24em] text-carmim uppercase">
+            NAVEGAÇÃO
+          </span>
+          <ul class="space-y-2 text-sm text-obsidian-muted">
+            <li>
+              <button type="button" onclick="navigateTo('home')" class="hover:text-white transition-colors cursor-pointer">
+                01. Início
+              </button>
+            </li>
+            <li>
+              <button type="button" onclick="navigateTo('album')" class="hover:text-white transition-colors cursor-pointer">
+                02. Álbum Musical
+              </button>
+            </li>
+            <li>
+              <button type="button" onclick="navigateTo('shows')" class="hover:text-white transition-colors cursor-pointer">
+                03. Shows
+              </button>
+            </li>
+            <li>
+              <button type="button" onclick="navigateTo('about')" class="hover:text-white transition-colors cursor-pointer">
+                04. Sobre Nós
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Direitos Autorais -->
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 font-condensed text-[11px] tracking-[0.22em] text-obsidian-subtle uppercase">
+        <p>&copy; <span id="footer-year">2026</span> BARÕES DA BIOQUÍMICA. TODOS OS DIREITOS RESERVADOS.</p>
+        <p>FORRÓ &bull; BIOQUÍMICA</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS: NAVEGAÇÃO SPA, DRAWER LATERAL E REPRODUTOR DE ÁUDIO REAL     -->
+  <!-- ===================================================================== -->
+  <script>
+    const STATE = {
+      currentPage: 'home',
+      currentTrackIndex: null,
+      isPlaying: false,
+      localAudioUrls: {},
+      confirmedShows: {}
+    };
+
+    const audioEngine = document.getElementById('audio-engine');
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '00:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    /* Controle do Drawer Lateral */
+    function openDrawer() {
+      const drawer = document.getElementById('side-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (!drawer || !backdrop) return;
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('-translate-x-full');
+      });
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById('side-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (!drawer || !backdrop) return;
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('-translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+      }, 300);
+    }
+
+    /* Navegação SPA entre as 4 páginas */
+    function navigateTo(pageId, updateHash = true) {
+      const pages = ['home', 'album', 'shows', 'about'];
+      const target = pages.includes(pageId) ? pageId : 'home';
+      STATE.currentPage = target;
+
+      pages.forEach((p) => {
+        const el = document.getElementById(`page-${p}`);
+        if (!el) return;
+        if (p === target) {
+          el.classList.remove('hidden');
+          el.classList.remove('page-view');
+          void el.offsetWidth;
+          el.classList.add('page-view');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      // Atualiza estado ativo nos links do topo e do drawer
+      document.querySelectorAll('.top-nav-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-top-nav') === target;
+        btn.classList.toggle('text-carmim', active);
+        btn.classList.toggle('text-obsidian-muted', !active);
+        btn.classList.toggle('hover:text-white', !active);
+      });
+
+      document.querySelectorAll('.drawer-link').forEach((btn) => {
+        const active = btn.getAttribute('data-drawer-nav') === target;
+        btn.classList.toggle('text-carmim', active);
+        btn.classList.toggle('text-white', !active);
+      });
+
+      if (updateHash) {
+        try {
+          history.replaceState(null, '', `#${target}`);
+        } catch (err) {
+          window.location.hash = target;
+        }
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* Preenchimento do site com base no SITE_CONFIG */
+    function hydrateSite() {
+      const { banda, album, shows, integrantes, contatos } = SITE_CONFIG;
+      const activeLogoUrl = (banda.logoUrl || banda.logoImageUrl || '').trim();
+
+      if (activeLogoUrl !== '') {
+        const logoImgHtml = `<img src="${activeLogoUrl}" alt="Logotipo ${banda.nome}" class="w-full h-full object-cover object-center" />`;
+        document.getElementById('header-logo-slot').innerHTML = logoImgHtml;
+        const drawerLogo = document.getElementById('drawer-logo-slot');
+        if (drawerLogo) drawerLogo.innerHTML = logoImgHtml;
+        const footerLogo = document.getElementById('footer-logo-slot');
+        if (footerLogo) footerLogo.innerHTML = logoImgHtml;
+      }
+
+      document.getElementById('hero-kicker').textContent = banda.rotuloSuperiorHero;
+      document.getElementById('home-band-description').textContent = banda.descricaoCurta;
+      document.getElementById('hero-photo-placeholder-text').textContent = banda.fotoColetivaLegenda;
+
+      if (banda.fotoColetivaUrl && banda.fotoColetivaUrl.trim() !== '') {
+        document.getElementById('hero-band-photo-container').innerHTML = `
+          <img
+            src="${banda.fotoColetivaUrl}"
+            alt="Fotografia oficial da banda ${banda.nome}"
+            class="w-full h-full object-cover object-center"
+          />
+        `;
+      } else if (activeLogoUrl !== '') {
+        document.getElementById('hero-band-photo-container').innerHTML = `
+          <img
+            src="${activeLogoUrl}"
+            alt="Emblema Oficial ${banda.nome}"
+            class="w-full h-full object-cover object-center"
+          />
+          <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/20"></div>
+        `;
+      }
+
+      // Destaque do álbum na Home
+      document.getElementById('home-album-title').textContent = album.titulo;
+      document.getElementById('home-album-desc').textContent = album.descricaoCardHome;
+      document.getElementById('home-album-meta').textContent = `${album.faixas.length} FAIXAS • ENCARTE E PLAYER OFICIAL`;
+
+      if (album.capaUrl && album.capaUrl.trim() !== '') {
+        const imgTag = `<img src="${album.capaUrl}" alt="Capa do álbum ${album.titulo}" class="w-full h-full object-cover" />`;
+        document.getElementById('home-album-cover-slot').innerHTML = imgTag;
+        document.getElementById('album-encarte-cover').innerHTML = imgTag;
+      }
+
+      // Página 2 — Álbum Musical
+      document.getElementById('album-encarte-title').textContent = album.titulo;
+      document.getElementById('album-encarte-description').textContent = album.descricaoCompletaEncarte;
+      document.getElementById('album-encarte-tracks-count').textContent = `${album.faixas.length} FAIXAS`;
+      document.getElementById('album-encarte-duration').textContent = album.duracaoTotalEstimada;
+      document.getElementById('album-encarte-year').textContent = album.anoLancamento;
+      renderTracklist();
+
+      // Página 3 — Shows
+      renderShowsList(shows);
+
+      // Página 4 — Sobre Nós
+      document.getElementById('about-manifesto-text').textContent = banda.sobreManifesto;
+      document.getElementById('about-history-text').innerHTML = banda.sobreHistoriaParagrafos
+        .map((p) => `<p>${p}</p>`)
+        .join('');
+      document.getElementById('about-members-count').textContent =
+        `${String(integrantes.length).padStart(2, '0')} INTEGRANTES`;
+      renderMembers(integrantes);
+      renderContacts(contatos);
+
+      // Drawer & Rodapé
+      document.getElementById('drawer-footer-left').textContent = banda.localidadeRodape;
+      document.getElementById('drawer-footer-right').textContent = banda.tagRodape;
+      document.getElementById('footer-email').textContent = contatos.email;
+      document.getElementById('footer-whatsapp').textContent = contatos.whatsappExibicao;
+      document.getElementById('footer-year').textContent = banda.anoCopyright;
+      renderFooterSocials(contatos);
+    }
+
+    /* Renderiza Lista de Shows */
+    function renderShowsList(shows) {
+      const container = document.getElementById('shows-list-container');
+      if (!container) return;
+
+      container.innerHTML = shows
+        .map(
+          (show) => `
+          <div class="py-6 px-2 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors">
+            <div class="flex items-center gap-6 sm:gap-8">
+              <div class="text-center min-w-[54px]">
+                <span class="block font-display text-4xl sm:text-5xl leading-none text-white">${show.dia}</span>
+                <span class="block font-condensed text-xs font-bold tracking-[0.22em] text-carmim uppercase mt-1">${show.mes}</span>
+              </div>
+              <div>
+                <h3 class="font-display text-2xl sm:text-3xl text-white uppercase tracking-tight">
+                  ${show.cidade}
+                </h3>
+                <p class="text-obsidian-muted text-sm mt-0.5">
+                  ${show.local} &bull; ${show.dataCompleta}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 self-start sm:self-center">
+              <span class="px-3 py-1 border border-carmim/50 bg-carmim/10 font-condensed text-xs font-bold tracking-[0.2em] text-carmim uppercase">
+                ${show.status}
+              </span>
+              <a
+                href="#featured-show-card"
+                class="font-condensed text-xs font-semibold tracking-[0.2em] text-white hover:text-carmim uppercase inline-flex items-center gap-1.5 transition-colors"
+              >
+                <span>DETALHES</span>
+                <svg class="w-4 h-4 text-carmim" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function toggleShowPresence(showId) {
+      STATE.confirmedShows[showId] = !STATE.confirmedShows[showId];
+      const confirmed = STATE.confirmedShows[showId];
+      const label = document.getElementById('label-confirm-presence');
+      const feedback = document.getElementById('presence-feedback-banner');
+      if (label) {
+        label.textContent = confirmed ? 'PRESENÇA CONFIRMADA ✓' : 'CONFIRMAR PRESENÇA';
+      }
+      if (feedback) {
+        feedback.classList.toggle('hidden', !confirmed);
+      }
+    }
+
+    function downloadShowCalendarIcs() {
+      const show = SITE_CONFIG.shows[0];
+      if (!show) return;
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Baroes da Bioquimica//Agenda Oficial//PT-BR',
+        'BEGIN:VEVENT',
+        `UID:${show.id}@baroesdabioquimica.com.br`,
+        `DTSTAMP:20261121T180000Z`,
+        `DTSTART:${show.dataIsoInicio}`,
+        `DTEND:${show.dataIsoFim}`,
+        `SUMMARY:${show.tituloEvento} (${show.local})`,
+        `LOCATION:${show.enderecoMapa}`,
+        `DESCRIPTION:${show.subtituloEvento} - ${show.dataCompleta}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'show-baroes-da-bioquimica-uern-02-dez.ics';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    /* Renderiza Lista de Músicas */
+    function renderTracklist() {
+      const container = document.getElementById('album-tracks-container');
+      container.innerHTML = SITE_CONFIG.album.faixas
+        .map((faixa, idx) => {
+          const isCurrent = STATE.currentTrackIndex === idx;
+          const isPlayingThis = isCurrent && STATE.isPlaying;
+          const hasAudio = Boolean(STATE.localAudioUrls[idx] || (faixa.audioUrl && faixa.audioUrl.trim() !== ''));
+
+          return `
+            <div class="flex items-center justify-between gap-4 py-4 px-2 sm:px-4 transition-colors ${
+              isCurrent ? 'bg-carmim/10' : 'hover:bg-white/[0.03]'
+            }">
+              <div class="flex items-center gap-4 min-w-0">
+                <span class="font-condensed text-xs font-bold tracking-widest ${
+                  isCurrent ? 'text-carmim' : 'text-obsidian-muted'
+                } w-6">
+                  ${String(faixa.numero).padStart(2, '0')}
+                </span>
+
+                <button
+                  type="button"
+                  onclick="handleTrackClick(${idx})"
+                  aria-label="${isPlayingThis ? 'Pausar' : 'Reproduzir'} ${faixa.titulo}"
+                  class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                    isPlayingThis
+                      ? 'bg-carmim text-white'
+                      : 'border border-white/20 hover:border-carmim text-white hover:text-carmim'
+                  }"
+                >
+                  ${
+                    isPlayingThis
+                      ? `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`
+                      : `<svg class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`
+                  }
+                </button>
+
+                <div class="min-w-0">
+                  <p class="font-condensed text-base sm:text-lg tracking-wide uppercase truncate ${
+                    isCurrent ? 'text-carmim font-bold' : 'text-white'
+                  }">
+                    ${faixa.titulo}
+                  </p>
+                  <span class="block text-[11px] ${
+                    hasAudio ? 'text-emerald-400' : 'text-obsidian-subtle'
+                  }">
+                    ${hasAudio ? 'Áudio carregado e pronto' : 'Espaço aguardando arquivo de áudio (SITE_CONFIG)'}
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 shrink-0">
+                ${
+                  isPlayingThis
+                    ? `<div class="flex items-end gap-0.5 h-4" aria-hidden="true">
+                        <span class="w-1 bg-carmim eq-1"></span>
+                        <span class="w-1 bg-white eq-2"></span>
+                        <span class="w-1 bg-carmim eq-3"></span>
+                      </div>`
+                    : ''
+                }
+                <span class="font-condensed text-xs tracking-widest text-obsidian-muted tabular-nums">
+                  ${faixa.duracao || '--:--'}
+                </span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /* Renderiza Cartões dos Integrantes ('OS ELEMENTOS' no estilo do vídeo) */
+    function renderMembers(integrantes) {
+      const list = document.getElementById('about-members-list');
+      list.innerHTML = integrantes
+        .map(
+          (m) => `
+          <article class="bg-obsidian-card border border-white/12 p-5 sm:p-6">
+            <div class="flex items-center justify-between font-condensed text-xs font-bold tracking-widest text-carmim mb-3">
+              <span>${m.numero}</span>
+              <span class="w-8 h-[1px] bg-white/15"></span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <!-- Fotografia mantendo proporção original sem distorção -->
+              <div class="md:col-span-5 lg:col-span-4">
+                <div class="w-full aspect-[4/3] bg-[#181818] border border-white/10 overflow-hidden flex items-center justify-center">
+                  ${
+                    m.fotoUrl && m.fotoUrl.trim() !== ''
+                      ? `<img src="${m.fotoUrl}" alt="Fotografia de ${m.nome}" class="w-full h-full object-cover object-top" />`
+                      : `<div class="p-4 text-center">
+                          <svg class="w-10 h-10 mx-auto text-white/30 mb-2" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                          </svg>
+                          <span class="font-condensed text-[11px] tracking-[0.18em] text-obsidian-muted uppercase block">
+                            [FOTO INTEGRANTE ${m.numero} — PLACEHOLDER]
+                          </span>
+                        </div>`
+                  }
+                </div>
+              </div>
+
+              <!-- Função, Nome e Apresentação -->
+              <div class="md:col-span-7 lg:col-span-8 space-y-2.5">
+                <span class="block font-condensed text-xs font-bold tracking-[0.22em] text-carmim uppercase">
+                  ${m.funcao}
+                </span>
+                <h3 class="font-display text-3xl sm:text-4xl text-white uppercase tracking-tight">
+                  ${m.nome}
+                </h3>
+                <p class="text-obsidian-muted text-sm sm:text-base leading-relaxed max-w-2xl">
+                  ${m.bio}
+                </p>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    /* Renderiza Contatos Interativos */
+    function renderContacts(contatos) {
+      const grid = document.getElementById('about-contacts-grid');
+      const emailClean = contatos.email.replace(/[\[\]]/g, '');
+
+      const channels = [
+        {
+          label: 'WHATSAPP',
+          value: contatos.whatsappExibicao,
+          href: contatos.whatsappUrl,
+          external: true,
+          icon: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.475 1.331 4.988L2 22l5.188-1.361a9.93 9.93 0 004.843 1.258h.004c5.515 0 9.968-4.453 9.968-9.969 0-2.663-1.037-5.167-2.92-7.05A9.904 9.904 0 0012.031 2z"/></svg>`
+        },
+        {
+          label: 'INSTAGRAM',
+          value: contatos.instagramUsuario,
+          href: contatos.instagramUrl,
+          external: true,
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`
+        },
+        {
+          label: 'E-MAIL OFICIAL',
+          value: contatos.email,
+          href: `mailto:${emailClean}`,
+          external: false,
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`
+        },
+        {
+          label: 'YOUTUBE',
+          value: contatos.youtubeCanal,
+          href: contatos.youtubeUrl,
+          external: true,
+          icon: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`
+        }
+      ];
+
+      grid.innerHTML = channels
+        .map(
+          (ch) => `
+          <a
+            href="${ch.href}"
+            ${ch.external ? 'target="_blank" rel="noopener noreferrer"' : ''}
+            class="group bg-obsidian-card border border-white/12 hover:border-carmim p-5 flex flex-col justify-between gap-4 transition-colors"
+          >
+            <div class="flex items-center justify-between text-carmim">
+              ${ch.icon}
+              <svg class="w-4 h-4 text-white/40 group-hover:text-carmim group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </div>
+            <div>
+              <span class="block font-condensed text-[11px] font-bold tracking-[0.22em] text-obsidian-muted uppercase">
+                ${ch.label}
+              </span>
+              <span class="block text-sm font-semibold text-white group-hover:text-carmim transition-colors break-words mt-1">
+                ${ch.value}
+              </span>
+            </div>
+          </a>
+        `
+        )
+        .join('');
+    }
+
+    function renderFooterSocials(contatos) {
+      const emailClean = contatos.email.replace(/[\[\]]/g, '');
+      document.getElementById('footer-socials').innerHTML = `
+        <a href="${contatos.whatsappUrl}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-9 h-9 border border-white/15 hover:border-carmim hover:bg-carmim text-white flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.475 1.331 4.988L2 22l5.188-1.361a9.93 9.93 0 004.843 1.258h.004c5.515 0 9.968-4.453 9.968-9.969 0-2.663-1.037-5.167-2.92-7.05A9.904 9.904 0 0012.031 2z"/></svg>
+        </a>
+        <a href="${contatos.instagramUrl}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-9 h-9 border border-white/15 hover:border-carmim hover:bg-carmim text-white flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        </a>
+        <a href="${contatos.youtubeUrl}" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="w-9 h-9 border border-white/15 hover:border-carmim hover:bg-carmim text-white flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+        <a href="mailto:${emailClean}" aria-label="E-mail" class="w-9 h-9 border border-white/15 hover:border-carmim hover:bg-carmim text-white flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        </a>
+      `;
+    }
+
+    /* ===================================================================== */
+    /* CONTROLE REAL DO PLAYER DE ÁUDIO HTML5                                */
+    /* ===================================================================== */
+
+    function updatePlayerUI() {
+      document.getElementById('icon-main-play').classList.toggle('hidden', STATE.isPlaying);
+      document.getElementById('icon-main-pause').classList.toggle('hidden', !STATE.isPlaying);
+      document.getElementById('label-main-play').textContent = STATE.isPlaying ? 'PAUSAR' : 'REPRODUZIR';
+      renderTracklist();
+    }
+
+    function showNotice(msg) {
+      const box = document.getElementById('player-notice-box');
+      document.getElementById('player-notice-text').innerHTML = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideNotice() {
+      document.getElementById('player-notice-box').classList.add('hidden');
+    }
+
+    function handleTrackClick(index) {
+      if (STATE.currentTrackIndex === index) {
+        if (STATE.isPlaying) {
+          audioEngine.pause();
+        } else {
+          playTrackAt(index);
+        }
+        return;
+      }
+      playTrackAt(index);
+    }
+
+    function playTrackAt(index) {
+      const faixas = SITE_CONFIG.album.faixas;
+      if (index < 0 || index >= faixas.length) return;
+
+      audioEngine.pause();
+      STATE.currentTrackIndex = index;
+      STATE.isPlaying = false;
+
+      const faixa = faixas[index];
+      document.getElementById('player-now-playing').textContent =
+        `${String(faixa.numero).padStart(2, '0')}. ${faixa.titulo}`;
+
+      const src = STATE.localAudioUrls[index] || (faixa.audioUrl ? faixa.audioUrl.trim() : '');
+
+      if (!src) {
+        audioEngine.removeAttribute('src');
+        audioEngine.load();
+        document.getElementById('player-seek-bar').value = 0;
+        document.getElementById('player-time-elapsed').textContent = '00:00';
+        document.getElementById('player-time-duration').textContent = faixa.duracao || '00:00';
+        showNotice(
+          `<strong>Áudio não vinculado:</strong> Esta faixa ainda não possui um arquivo MP3/WAV configurado em <code>SITE_CONFIG.album.faixas</code>. Use o botão <em>"TESTAR ÁUDIO LOCAL (.MP3/.WAV)"</em> acima para testar o reprodutor com um arquivo do seu dispositivo.`
+        );
+        updatePlayerUI();
+        return;
+      }
+
+      hideNotice();
+      audioEngine.src = src;
+      audioEngine
+        .play()
+        .then(() => {
+          STATE.isPlaying = true;
+          updatePlayerUI();
+        })
+        .catch(() => {
+          STATE.isPlaying = false;
+          showNotice(`<strong>Erro ao carregar áudio:</strong> Não foi possível reproduzir <code>${src}</code>.`);
+          updatePlayerUI();
+        });
+    }
+
+    function toggleMainPlayPause() {
+      if (STATE.currentTrackIndex === null) {
+        playTrackAt(0);
+        return;
+      }
+      if (STATE.isPlaying) {
+        audioEngine.pause();
+      } else {
+        playTrackAt(STATE.currentTrackIndex);
+      }
+    }
+
+    function playNextTrack() {
+      const total = SITE_CONFIG.album.faixas.length;
+      if (!total) return;
+      const next = STATE.currentTrackIndex === null ? 0 : (STATE.currentTrackIndex + 1) % total;
+      playTrackAt(next);
+    }
+
+    function playPreviousTrack() {
+      const total = SITE_CONFIG.album.faixas.length;
+      if (!total) return;
+      const prev = STATE.currentTrackIndex === null ? 0 : (STATE.currentTrackIndex - 1 + total) % total;
+      playTrackAt(prev);
+    }
+
+    function toggleAudioMute() {
+      audioEngine.muted = !audioEngine.muted;
+      document.getElementById('icon-vol-on').classList.toggle('hidden', audioEngine.muted);
+      document.getElementById('icon-vol-off').classList.toggle('hidden', !audioEngine.muted);
+    }
+
+    function openLocalAudioPicker() {
+      if (STATE.currentTrackIndex === null) STATE.currentTrackIndex = 0;
+      document.getElementById('local-audio-picker').click();
+    }
+
+    document.getElementById('local-audio-picker').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const idx = STATE.currentTrackIndex !== null ? STATE.currentTrackIndex : 0;
+      if (STATE.localAudioUrls[idx]) URL.revokeObjectURL(STATE.localAudioUrls[idx]);
+      STATE.localAudioUrls[idx] = URL.createObjectURL(file);
+      SITE_CONFIG.album.faixas[idx].titulo = `${file.name.replace(/\.[^/.]+$/, '')} (ÁUDIO LOCAL)`;
+      playTrackAt(idx);
+      e.target.value = '';
+    });
+
+    audioEngine.addEventListener('loadedmetadata', () => {
+      const dur = formatTime(audioEngine.duration);
+      document.getElementById('player-time-duration').textContent = dur;
+      if (STATE.currentTrackIndex !== null) {
+        SITE_CONFIG.album.faixas[STATE.currentTrackIndex].duracao = dur;
+        renderTracklist();
+      }
+    });
+
+    audioEngine.addEventListener('timeupdate', () => {
+      document.getElementById('player-time-elapsed').textContent = formatTime(audioEngine.currentTime);
+      if (Number.isFinite(audioEngine.duration) && audioEngine.duration > 0) {
+        document.getElementById('player-seek-bar').value =
+          (audioEngine.currentTime / audioEngine.duration) * 100;
+      }
+    });
+
+    audioEngine.addEventListener('play', () => {
+      STATE.isPlaying = true;
+      updatePlayerUI();
+    });
+
+    audioEngine.addEventListener('pause', () => {
+      STATE.isPlaying = false;
+      updatePlayerUI();
+    });
+
+    audioEngine.addEventListener('ended', () => {
+      const total = SITE_CONFIG.album.faixas.length;
+      if (STATE.currentTrackIndex !== null && STATE.currentTrackIndex + 1 < total) {
+        playTrackAt(STATE.currentTrackIndex + 1);
+      } else {
+        STATE.isPlaying = false;
+        updatePlayerUI();
+      }
+    });
+
+    document.getElementById('player-seek-bar').addEventListener('input', (e) => {
+      if (Number.isFinite(audioEngine.duration) && audioEngine.duration > 0) {
+        audioEngine.currentTime = (Number(e.target.value) / 100) * audioEngine.duration;
+      }
+    });
+
+    audioEngine.volume = 0.85;
+    document.getElementById('player-volume-bar').addEventListener('input', (e) => {
+      audioEngine.volume = Number(e.target.value);
+      if (audioEngine.volume > 0 && audioEngine.muted) toggleAudioMute();
+    });
+
+    // Fechar drawer com tecla ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      hydrateSite();
+      const hashPage = window.location.hash.replace('#', '');
+      navigateTo(hashPage || 'home', false);
+    });
+  </script>
+</body>
+</html>
